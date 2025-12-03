@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Perbaikan - Manajer Operasional</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        /* Style untuk menyembunyikan blok detail spesifik saat tidak aktif */
+        .request-data-detail { display: none; margin-bottom: 20px; } 
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">Manajemen Operasional</div>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li class="active"><a href="request.html">Request Perbaikan</a></li>
+                <li><a href="laporan.html">Laporan</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div id="request-list" class="page-content active">
+                <header class="dashboard-header">
+                    <h1>Daftar Request Perbaikan</h1>
+                    <div class="summary-cards">
+                        <div class="card"><h3>Request Baru</h3><p>15</p></div>
+                        <div class="card pending"><h3>Menunggu Persetujuan</h3><p>8</p></div>
+                        <div class="card completed"><h3>Request Selesai</h3><p>75</p></div>
+                    </div>
+                </header>
+
+                <section class="filter-area">
+                    <input type="text" placeholder="Cari ID/Nama Teknisi...">
+                    <select><option>Filter Status: Semua</option></select>
+                    <input type="date" title="Filter Tanggal">
+                    <button class="export-btn">Export Data</button>
+                </section>
+
+                <section class="request-list-table">
+                    <h2>Daftar Semua Request</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Peralatan</th>
+                                <th>Lokasi</th>
+                                <th>Prioritas</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>REQ001</td>
+                                <td>AC Sentral Lt. 3</td>
+                                <td>Gudang A</td>
+                                <td class="high-p">Tinggi</td>
+                                <td>Menunggu Persetujuan</td>
+                                <td><button onclick="showDetail('REQ001')">Lihat Detail</button></td>
+                            </tr>
+                            <tr>
+                                <td>REQ002</td>
+                                <td>Server Rack 1</td>
+                                <td>Data Center</td>
+                                <td class="low-p">Rendah</td>
+                                <td>Disetujui</td>
+                                <td><button onclick="showDetail('REQ002')">Lihat Detail</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+            
+            <div id="request-detail" class="page-content">
+                <button class="back-btn" onclick="showPage('request-list')">← Kembali ke Daftar</button>
+                <h2 id="detail-title">Detail Request: </h2> <div id="detail-REQ001" class="request-data-detail">
+                    <h3>Request AC Sentral Lantai 3</h3>
+                    <div class="detail-grid">
+                        <div><strong>ID Request:</strong> REQ001</div>
+                        <div><strong>Peralatan:</strong> AC Sentral Lantai 3</div>
+                        <div><strong>Tanggal Diajukan:</strong> 2025-12-03</div>
+                        <div><strong>Prioritas:</strong> <span class="high-p">Tinggi</span></div>
+                        <div><strong>Status Saat Ini:</strong> Menunggu Persetujuan</div>
+                        <div class="full-width"><strong>Deskripsi Masalah:</strong> AC tidak dingin, terdengar bunyi berisik dari unit luar.</div>
+                    </div>
+                </div>
+
+                <div id="detail-REQ002" class="request-data-detail">
+                    <h3>Request Server Rack 1</h3>
+                    <div class="detail-grid">
+                        <div><strong>ID Request:</strong> REQ002</div>
+                        <div><strong>Peralatan:</strong> Server Rack 1</div>
+                        <div><strong>Tanggal Diajukan:</strong> 2025-12-01</div>
+                        <div><strong>Prioritas:</strong> <span class="low-p">Rendah</span></div>
+                        <div><strong>Status Saat Ini:</strong> Disetujui</div>
+                        <div><strong>Ditugaskan ke:</strong> Teknisi Budi (ID TKN005)</div>
+                        <div class="full-width"><strong>Catatan Masalah:</strong> Perlu maintenance rutin dan pengecekan suhu rack.</div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="action-form">
+                    <h3>Form Aksi Manajer</h3>
+                    <label for="status-action">Tentukan Status Aksi:</label>
+                    <select id="status-action" name="status-action">
+                        <option value="approve">Setujui dan Lanjutkan ke Penugasan</option>
+                        <option value="reject">Tolak Request</option>
+                        <option value="close">Tutup Request (Selesai)</option>
+                    </select>
+
+                    <label for="assigned-tech">Tugaskan ke Teknisi:</label>
+                    <input type="text" id="assigned-tech" placeholder="Masukkan nama atau ID Teknisi">
+                    
+                    <label for="manager-notes">Catatan Manajer (Kolom Isi):</label>
+                    <textarea id="manager-notes" rows="4" placeholder="Tuliskan catatan penting atau alasan penolakan..."></textarea>
+                    
+                    <button class="submit-btn" onclick="alert('Aksi telah disimpan (Statis).')">Simpan & Proses Request</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Fungsi dasar untuk mengganti halaman utama (list vs detail)
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Fungsi baru untuk menampilkan detail request spesifik
+        function showDetail(reqId) {
+            // 1. Pindah ke halaman detail
+            showPage('request-detail');
+            
+            // 2. Update Judul Halaman Detail
+            document.getElementById('detail-title').textContent = 'Detail Request: ' + reqId;
+
+            // 3. Sembunyikan semua blok data detail
+            document.querySelectorAll('.request-data-detail').forEach(detail => {
+                detail.style.display = 'none';
+            });
+            
+            // 4. Tampilkan blok data detail yang sesuai dengan Request ID
+            const specificDetail = document.getElementById('detail-' + reqId);
+            if (specificDetail) {
+                specificDetail.style.display = 'block';
+            }
+        }
+
+        // Inisialisasi: Pastikan semua detail request tersembunyi saat dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.request-data-detail').forEach(detail => {
+                detail.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html> 
